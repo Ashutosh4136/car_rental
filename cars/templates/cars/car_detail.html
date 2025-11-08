@@ -1,0 +1,71 @@
+{% extends "base.html" %}{% load static %}
+{% block content %}
+
+<h2>{{ car.brand }} {{ car.name }}</h2>
+
+<div style="display:flex; gap:10px;">
+{% if car.image %}
+<img src="{{ car.image.url }}" class="img-fluid mb-3" alt="{{ car.name }}">
+{% else %}
+<img src="/static/images/no-car.png" class="img-fluid mb-3">
+{% endif %}
+
+</div>
+<p>{{ car.description }}</p>
+<p>Seats: {{ car.seats }}</p>
+<p>Fuel: {{ car.get_fuel_type_display }}</p>
+<p>Transmission: {{ car.get_transmission_display }}</p>
+<p>₹ {{ car.price_per_day }} / day</p>
+<p>₹ {{ car.price_per_hour }} / hour</p>
+<div class="rating">
+    <span style="color: gold; font-size: 18px;">
+        {% comment %} {{ car.avg_rating|stars }} {% endcomment %}
+    </span>
+    <span style="font-size: 14px; color: #555;">
+        ({{ car.review_count }} reviews)
+    </span>
+</div>
+
+
+
+<a href="{% url 'booking_create' car.slug %}" class="btn btn-success w-100 mt-3">
+    🚗 Book Now
+</a>
+ <!-- Booking flow next -->
+  <h4 class="mt-4">Customer Reviews ⭐</h4>
+{% for r in car.reviews.all %}
+<div class="card mb-2">
+    <div class="card-body">
+        <strong>{{ r.user.username }}</strong> - ⭐ {{ r.rating }} / 5  
+        <p>{{ r.comment }}</p>
+        <small>{{ r.created_at|date:"d M Y" }}</small>
+    </div>
+</div>
+{% empty %}
+<p>No reviews yet. Be the first!</p>
+{% endfor %}
+
+<a href="{% url 'add_review' car.slug %}" class="btn btn-primary mt-2">Write a Review</a>
+
+<h3 class="mt-4">Car Availability Calendar</h3>
+<div id="calendar"></div>
+
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var calendarEl = document.getElementById('calendar');
+
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        events: `/booking/car/{{ car.id }}/availability/`,
+        height: 500,
+    });
+
+    calendar.render();
+});
+</script>
+
+
+{% endblock %}

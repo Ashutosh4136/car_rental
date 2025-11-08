@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+
+    <h2 class="mb-4">Dashboard</h2>
+
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center shadow">
+                <div class="card-body">
+                    <h4>{{ total_bookings }}</h4>
+                    <p>Total Bookings</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-center shadow">
+                <div class="card-body">
+                    <h4>{{ completed_rentals }}</h4>
+                    <p>Completed Trips</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-center shadow">
+                <div class="card-body">
+                    <h4>{{ upcoming_rentals }}</h4>
+                    <p>Upcoming Trips</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-center shadow">
+                <div class="card-body">
+                    <h4>{{ reviews_count }}</h4>
+                    <p>Reviews Submitted</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert {% if kyc_done %}alert-success{% else %}alert-warning{% endif %}">
+        {% if kyc_done %}
+        ✅ KYC Verified
+        {% else %}
+        ⚠️ KYC incomplete — Please update your profile!
+        <a href="{% url 'edit_profile' %}" class="btn btn-sm btn-primary ms-2">Update Now</a>
+        {% endif %}
+    </div>
+
+    <h4 class="mt-4">Recent Bookings</h4>
+    <table class="table table-bordered">
+        <tr>
+            <th>Car</th>
+            <th>Pickup Date</th>
+            <th>Return Date</th>
+            <th>Status</th>
+        </tr>
+        {% for booking in recent_bookings %}
+        <tr>
+            <td>{{ booking.car.name }}</td>
+            <td>{{ booking.pickup_datetime|date:"d M Y, h:i A" }}</td>
+            <td>{{ booking.return_datetime|date:"d M Y, h:i A" }}</td>
+            <td>{{ booking.status }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center">No bookings found</td></tr>
+        {% endfor %}
+    </table>
+
+    <a href="{% url 'profile' %}" class="btn btn-info">View Profile</a>
+    <a href="{% url 'edit_profile' %}" class="btn btn-primary">Edit Profile</a>
+    <a href="{% url 'logout' %}" class="btn btn-danger">Logout</a>
+
+
+</div>
+{% endblock %}

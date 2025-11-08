@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.auth-container {
+    max-width: 400px;
+    margin: auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.auth-title {
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 10px;
+    color: #2d3436;
+}
+.auth-subtext {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #636e72;
+}
+.btn-auth {
+    width: 100%;
+    background: #0984e3;
+    color: #fff;
+    padding: 10px;
+    border-radius: 8px;
+}
+.btn-auth:hover {
+    background: #0763ad;
+}
+.input-box {
+    margin-bottom: 12px;
+}
+.form-label {
+    font-weight: 500;
+}
+</style>
+
+<div class="auth-container">
+    <h2 class="auth-title">Welcome Back 👋</h2>
+    <p class="auth-subtext">Login to continue</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div class="input-box">
+            <label class="form-label">Username</label>
+            <input type="text" name="username" class="form-control" placeholder="Enter username">
+        </div>
+
+        <div class="input-box">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" placeholder="Enter password">
+        </div>
+
+        <button class="btn-auth">Login</button>
+    </form>
+
+    <p class="text-center mt-3">
+        New here? <a href="{% url 'register' %}">Create Account</a>
+    </p>
+
+</div>
+
+{% endblock %}

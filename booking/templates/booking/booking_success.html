@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5 text-center">
+
+    <div class="alert alert-success p-4">
+        <i class="bi bi-check-circle display-5 text-success"></i>
+        <h2>Booking Confirmed!</h2>
+        <p>Your car has been booked successfully.</p>
+        <h4>Booking ID: {{ booking.id }}</h4>
+        <h5>Car: {{ booking.car.name }}</h5>
+        <p><strong>Pickup Date:</strong> {{ booking.pickup_datetime|date:"d M Y" }} at  {{ booking.pickup_datetime|time:"h:i A" }}</p>
+        <p><strong>Return Date:</strong> {{ booking.return_datetime|date:"d M Y" }} at  {{ booking.return_datetime|time:"h:i A" }} </p>
+
+
+
+        <a href="{% url 'booking_invoice' booking.id %}" class="btn btn-primary">
+            📄 Download Invoice
+        </a>
+        <a href="{% url 'car_list' %}" class="btn btn-outline-dark mt-2">Back to Cars</a>
+    </div>
+
+</div>
+{% endblock %}

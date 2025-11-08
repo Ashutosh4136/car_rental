@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+.container {
+    max-width: 600px;
+    margin: auto;
+    padding: 30px;
+}
+label {
+    display: block;
+    font-weight: 600;
+}
+.input-wrapper {
+    margin-bottom: 20px;
+}
+.hidden-field {
+    display: none;
+}
+.confirm-text {
+    font-size: 16px;
+    background: #f8f9fa;
+    padding: 8px 12px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+.btn {
+    padding: 8px 16px;
+    border-radius: 5px;
+}
+/* Highlight booked dates in red */
+.flatpickr-day.booked-date {
+    background-color: #ff4d4d !important;
+    color: white !important;
+    border-radius: 50% !important;
+}
+</style>
+
+<!-- Include Flatpickr -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<div class="container">
+    <h2 class="mb-4">🚗 Book {{ car.name }}</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Display selected pickup time -->
+        <div id="pickup_display" class="confirm-text hidden-field"></div>
+
+        <!-- Pickup datetime field -->
+        <div class="input-wrapper" id="pickup_field">
+            <label>Pickup datetime:</label>
+            {{ form.pickup_datetime }}
+        </div>
+
+        <!-- Display selected return time -->
+        <div id="return_display" class="confirm-text hidden-field"></div>
+
+        <!-- Return datetime field -->
+        <div class="input-wrapper" id="return_field">
+            <label>Return datetime:</label>
+            {{ form.return_datetime }}
+        </div>
+
+        <button class="btn btn-dark" type="submit">Proceed to Checkout</button>
+        <button type="button" id="edit_time_btn" class="btn btn-outline-secondary hidden-field">Edit Dates</button>
+    </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const bookedDates = JSON.parse('{{ booked_dates_json|escapejs }}');
+
+    // Setup Flatpickr for pickup & return datetime
+    const pickupPicker = flatpickr("#id_pickup_datetime", {
+        dateFormat: "Y-m-d H:i",
+        enableTime: true,
+        minDate: "today",
+        disable: bookedDates, // Disable booked dates
+        onDayCreate: function(dObj, dStr, fp, dayElem) {
+            let date = dayElem.dateObj.toISOString().split('T')[0];
+            if (bookedDates.includes(date)) {
+                dayElem.classList.add("booked-date");
+            }
+        }
+    });
+
+    const returnPicker = flatpickr("#id_return_datetime", {
+        dateFormat: "Y-m-d H:i",
+        enableTime: true,
+        minDate: "today",
+        disable: bookedDates,
+        onDayCreate: function(dObj, dStr, fp, dayElem) {
+            let date = dayElem.dateObj.toISOString().split('T')[0];
+            if (bookedDates.includes(date)) {
+                dayElem.classList.add("booked-date");
+            }
+        }
+    });
+
+    // Handle show/hide confirmation fields
+    const pickupInput = document.getElementById("id_pickup_datetime");
+    const returnInput = document.getElementById("id_return_datetime");
+
+    const pickupField = document.getElementById("pickup_field");
+    const returnField = document.getElementById("return_field");
+
+    const pickupDisplay = document.getElementById("pickup_display");
+    const returnDisplay = document.getElementById("return_display");
+
+    const editBtn = document.getElementById("edit_time_btn");
+
+    function hideInputs() {
+        pickupField.classList.add("hidden-field");
+        returnField.classList.add("hidden-field");
+        pickupDisplay.classList.remove("hidden-field");
+        returnDisplay.classList.remove("hidden-field");
+        editBtn.classList.remove("hidden-field");
+
+        pickupDisplay.innerHTML = "📅 Pickup: " + pickupInput.value;
+        returnDisplay.innerHTML = "📅 Return: " + returnInput.value;
+    }
+
+    function showInputs() {
+        pickupField.classList.remove("hidden-field");
+        returnField.classList.remove("hidden-field");
+        pickupDisplay.classList.add("hidden-field");
+        returnDisplay.classList.add("hidden-field");
+        editBtn.classList.add("hidden-field");
+    }
+
+    pickupInput.addEventListener("change", () => {
+        if (pickupInput.value && returnInput.value) hideInputs();
+    });
+
+    returnInput.addEventListener("change", () => {
+        if (pickupInput.value && returnInput.value) hideInputs();
+    });
+
+    editBtn.addEventListener("click", () => {
+        showInputs();
+    });
+});
+</script>
+{% endblock %}

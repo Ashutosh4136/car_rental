@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Complete Payment</h2>
+
+<p>Car: {{ booking.car.title }}</p>
+<p>Total Amount: ₹{{ booking.total_price }}</p>
+
+<button id="payBtn">Pay Now</button>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.getElementById("payBtn").onclick = function () {
+    var options = {
+        "key": "{{ razorpay_key }}",
+        "amount": "{{ payment.amount }}",
+        "currency": "INR",
+        "name": "GoCarz Rentals",
+        "description": "Car Booking Payment",
+        "order_id": "{{ payment.id }}",
+
+        "handler": function (response) {
+            window.location.href = "/booking/success/";
+        }
+    };
+    var rzp1 = new Razorpay(options);
+    rzp1.open();
+};
+</script>
+
+{% endblock content %}

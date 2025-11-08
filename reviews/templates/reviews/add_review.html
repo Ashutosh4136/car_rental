@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+    <h3>Leave Review for {{ car.name }}</h3>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="mb-3">
+            {{ form.rating.label }} {{ form.rating }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.comment.label }} {{ form.comment }}
+        </div>
+
+        <button class="btn btn-success">Submit Review</button>
+    </form>
+</div>
+
+{% endblock %}

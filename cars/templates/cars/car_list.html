@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load rating_tags %}
+{% load static %}
+{% block content %}
+
+
+<div class="container mt-4">
+
+<h2 class="fw-bold mb-4">Available Cars</h2>
+
+<!-- Filter Form -->
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <form method="GET" class="row g-3">
+      {{ form.as_p }}
+      <div class="col-12">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{% url 'car_list' %}" class="btn btn-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Car List -->
+<div class="row g-4">
+
+{% for car in cars %}
+    <div class="col-md-4">
+      <div class="card border-10 h-100">
+
+        <div class="car-card">
+          <h3>{{ car.name }}</h3>
+          <p>{{ car.description|truncatewords:3 }}</p>
+        </div>
+
+
+  
+<div class="rating mt-2">
+    <span style="color: gold;">
+        {{ car.avg_rating|default:0|floatformat:1 }} ★
+    </span>
+    <span style="font-size: 14px; color: #555555ff;">
+        ({{ car.review_count }} reviews)
+    </span>
+</div>
+
+
+      <div class="card-body">
+        <h5 class="card-title fw-bold">{{ car.brand }} {{ car.name }}</h5>
+
+        <p class="text-muted small mb-1">Seats: {{ car.seats }}</p>
+        <p class="text-muted small mb-1">Fuel: {{ car.get_fuel_type_display }}</p>
+
+
+        {% if car.slug %}
+          <a href="{% url 'car_detail' car.slug %}" class="btn btn-outline-primary">View Details</a>
+          {% else %}
+          <span class="text-danger">Slug missing</span>
+        {% endif %}
+
+        </a>
+      </div>
+    </div>
+  </div>
+{% empty %} 
+  <p class="text-muted text-center">No cars found.</p>
+ {% endfor %} 
+
+</div>
+
+</div>
+
+</div>
+
+
+{% endblock %}
+
+

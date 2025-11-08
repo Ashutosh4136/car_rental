@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <h2 class="text-center mb-4">Checkout</h2>
+
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow p-4">
+        <h4 class="mb-3">{{ car.name }}</h4>
+        <p><strong>Rental Dates:</strong> {{ start_date }} → {{ end_date }}</p>
+        <p><strong>Total Days:</strong> {{ total_days }} days</p>
+        <p><strong>Price per Day:</strong> ₹{{ car.price_per_day }}</p>
+        <h5 class="mt-3">Total Amount: ₹{{ total_amount }}</h5>
+
+        <form method="post">
+          {% csrf_token %}
+          <hr>
+          <h5>Payment Method</h5>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="payment_method" value="Online" required>
+            <label class="form-check-label">Online Payment</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="payment_method" value="Cash on Delivery" required>
+            <label class="form-check-label">Pay at Pickup</label>
+          </div>
+
+          <hr>
+          <div class="text-end mt-3">
+            <button type="submit" class="btn btn-primary btn-lg px-5">
+              Confirm & Proceed
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
